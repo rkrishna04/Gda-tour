@@ -1,9 +1,10 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
+import { LanguageProvider } from "@/components/LanguageContext";
 
 export const metadata: Metadata = {
-  title: "Paybhai",
-  description: "Group trip expense tracker for Godhra",
+  title: "Paybhai · Expense Ledger",
+  description: "Group trip expense tracker & personal accounting ledger",
   manifest: "/manifest.json",
   appleWebApp: {
     capable: true,
@@ -20,11 +21,30 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#4f46e5",
+  themeColor: "#3D3024",
   width: "device-width",
   initialScale: 1,
-  maximumScale: 1,
+  maximumScale: 5,
 };
+
+const pwaInitScript = `
+(function() {
+  if (typeof window === 'undefined') return;
+  window.__deferredInstallPrompt = null;
+  window.addEventListener('beforeinstallprompt', function(e) {
+    e.preventDefault();
+    window.__deferredInstallPrompt = e;
+    window.dispatchEvent(new Event('paybhai-install-ready'));
+  });
+  window.addEventListener('appinstalled', function() {
+    window.__deferredInstallPrompt = null;
+    window.dispatchEvent(new Event('paybhai-app-installed'));
+  });
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('/sw.js', { scope: '/' }).catch(function() {});
+  }
+})();
+`;
 
 export default function RootLayout({
   children,
@@ -33,8 +53,17 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en">
-      <body className="min-h-screen bg-slate-50 text-slate-900 antialiased">
-        {children}
+      <head>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+        <link
+          rel="stylesheet"
+          href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=IBM+Plex+Mono:wght@400;500;600;700&family=Noto+Sans+Gujarati:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+        />
+        <script dangerouslySetInnerHTML={{ __html: pwaInitScript }} />
+      </head>
+      <body className="min-h-screen vintage-desk text-[#2B2118] antialiased">
+        <LanguageProvider>{children}</LanguageProvider>
       </body>
     </html>
   );
